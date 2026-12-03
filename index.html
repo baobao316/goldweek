@@ -145,6 +145,11 @@ button,input,textarea{font:inherit;color:var(--ui-text)}
 input[type=text],input[type=number],textarea{width:100%;background:var(--ui-bg);border:1px solid var(--ui-line);border-radius:8px;padding:10px 12px;font-size:15px;outline:none}
 input:focus,textarea:focus{border-color:var(--ui-accent)}
 textarea{resize:vertical;min-height:70px;line-height:1.5}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ui-mute);line-height:1.5;cursor:pointer}
+.chk input{margin-top:3px;accent-color:#E09F3E}
+select{width:100%;background:var(--ui-bg);border:1px solid var(--ui-line);border-radius:8px;padding:10px 12px;font-size:15px;color:var(--ui-text);outline:none}
+select:focus{border-color:var(--ui-accent)}
+.chip:disabled{opacity:.4;cursor:not-allowed}
 .row{display:flex;gap:8px;align-items:center}
 .row input{flex:1}
 .theme{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -229,6 +234,17 @@ textarea{resize:vertical;min-height:70px;line-height:1.5}
     <div class="field"><label for="inTitle">標題（前兩字為紅光大字，其餘為金字）</label><input type="text" id="inTitle" value="激戰黃金週"></div>
     <div class="field"><label for="inKick">開打日徽章文字（留空則隱藏）</label><input type="text" id="inKick" value="開打日" maxlength="6"></div>
     <div class="field"><label for="inQuote">激勵金句</label><textarea id="inQuote">每一秒都是關鍵，全力衝刺不留遺憾！</textarea></div>
+    <div class="field">
+      <span class="h">金句句庫（每天換一句）</span>
+      <select id="selQuote" aria-label="從句庫選一句"></select>
+      <div class="chips">
+        <button type="button" class="chip" id="btnNextQ">換一句</button>
+        <button type="button" class="chip" id="btnSaveQ">存入句庫</button>
+        <button type="button" class="chip" id="btnDelQ">刪除此句</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="chkAuto"><span>切換倒數天數時，自動套用「該天」的金句（你在該天改過的句子會被記住）</span></label>
+    </div>
+
     <div class="field"><label for="inDate">活動日期區間</label><input type="text" id="inDate" value="2026.10.01 – 10.07"></div>
     <div class="field"><label for="inTeam">團隊名稱</label><input type="text" id="inTeam" value="鋒芒戰隊"></div>
 
@@ -272,7 +288,7 @@ const poster=$('poster'), stage=$('stage');
 let days=3;
 const presets=[[7,'7'],[5,'5'],[3,'3'],[2,'2'],[1,'1'],[0,'決戰日']];
 const chips=$('chips');
-presets.forEach(([v,t])=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.dataset.v=v;b.onclick=()=>{days=v;$('inDays').value='';renderDays()};chips.appendChild(b)});
+presets.forEach(([v,t])=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.dataset.v=v;b.onclick=()=>{days=v;$('inDays').value='';renderDays();applyDayQuote()};chips.appendChild(b)});
 
 function renderDays(){
   const n=$('pNum');
@@ -283,7 +299,7 @@ function renderDays(){
 }
 $('inDays').addEventListener('input',e=>{
   const v=e.target.value;if(v==='')return;
-  days=Math.max(0,Math.min(99,parseInt(v,10)||0));renderDays();
+  days=Math.max(0,Math.min(99,parseInt(v,10)||0));renderDays();applyDayQuote();
 });
 
 /* 文字綁定 */
@@ -711,13 +727,64 @@ $('btnPdf').onclick=async()=>{
 };
 setFmt('phone');
 
+/* ===== 金句句庫：每天換一句 ===== */
+const PRESET_Q=[
+  '每一秒都是關鍵，全力衝刺不留遺憾！',
+  '一週倒數，全面啟動、火力全開！',
+  '剩下五天，每一天都要比昨天更強！',
+  '最後兩天，咬緊牙關衝過終點線！',
+  '明天就是決戰，今天做好萬全準備！',
+  '決戰日到！用全部實力寫下紀錄！',
+  '最後的衝刺，決定今年的榮耀！',
+  '目標就在眼前，別在終點前停下腳步！',
+  '今天多撥一通電話，明天多一份成就！',
+  '全員同心，把不可能變成可能！',
+  '堅持到最後一刻，勝利屬於不放棄的人！',
+  '拚到最後，我們一起站上頒獎台！',
+  '現在的每一分努力，都是明天的掌聲！',
+  '破紀錄的人，從不等待機會，而是創造機會！',
+  '決戰時刻，用實力說話！'
+];
+const DAY_Q={7:PRESET_Q[1],5:PRESET_Q[2],3:PRESET_Q[0],2:PRESET_Q[3],1:PRESET_Q[4],0:PRESET_Q[5]};
+let customQ=[],autoQ=false,dayQ={};
+const allQ=()=>[...PRESET_Q,...customQ];
+function setQuote(t){const el=$('inQuote');el.value=t;el.dispatchEvent(new Event('input',{bubbles:true}))}
+function refreshQSelect(){
+  const sel=$('selQuote'),cur=$('inQuote').value,a=allQ();
+  sel.innerHTML='';sel.add(new Option('— 從句庫選一句 —',''));
+  a.forEach((q,i)=>sel.add(new Option((i>=PRESET_Q.length?'★ ':'')+q,q)));
+  sel.value=a.includes(cur)?cur:'';
+  $('btnDelQ').disabled=!customQ.includes(cur);
+  $('btnSaveQ').disabled=!cur.trim()||a.includes(cur.trim());
+}
+function applyDayQuote(){
+  if(!autoQ)return;
+  const a=allQ();
+  setQuote(dayQ[days]||DAY_Q[days]||a[days%a.length]);
+}
+$('selQuote').addEventListener('change',e=>{if(e.target.value)setQuote(e.target.value)});
+$('btnNextQ').onclick=()=>{const a=allQ(),i=a.indexOf($('inQuote').value);setQuote(a[(i+1)%a.length])};
+$('btnSaveQ').onclick=()=>{
+  const t=$('inQuote').value.trim();
+  if(t&&t.length<=80&&!allQ().includes(t)){customQ.push(t);refreshQSelect();saveState()}
+};
+$('btnDelQ').onclick=()=>{
+  const cur=$('inQuote').value,i=customQ.indexOf(cur);
+  if(i>=0){customQ.splice(i,1);refreshQSelect();saveState()}
+};
+$('chkAuto').addEventListener('change',e=>{autoQ=e.target.checked;if(autoQ)applyDayQuote();saveState()});
+$('inQuote').addEventListener('input',()=>{
+  if(autoQ&&!restoring)dayQ[days]=$('inQuote').value;
+  refreshQSelect();
+});
+
 /* ===== 自動儲存／還原上次的設定（儲存在此瀏覽器的 localStorage） ===== */
 const STORE_KEY='gwPoster.v1';
 const TEXT_IDS=['inTag','inTitle','inKick','inQuote','inDate','inTeam'];
 let restoring=false;
-const DEFAULTS={days:3,custom:'',fmt:'phone',theme:'gold',txt:Object.fromEntries(TEXT_IDS.map(i=>[i,$(i).value]))};
+const DEFAULTS={days:3,custom:'',fmt:'phone',theme:'gold',customQ:[],autoQ:false,dayQ:{},txt:Object.fromEntries(TEXT_IDS.map(i=>[i,$(i).value]))};
 function collectState(){
-  return{days,custom:$('inDays').value,fmt:FMT,theme:poster.dataset.theme,
+  return{days,custom:$('inDays').value,fmt:FMT,theme:poster.dataset.theme,customQ:customQ.slice(),autoQ,dayQ:{...dayQ},
     txt:Object.fromEntries(TEXT_IDS.map(i=>[i,$(i).value]))};
 }
 function saveState(){
@@ -730,13 +797,16 @@ function applyState(d){
     TEXT_IDS.forEach(i=>{
       if(d.txt&&typeof d.txt[i]==='string'){$(i).value=d.txt[i];$(i).dispatchEvent(new Event('input',{bubbles:true}))}
     });
+    customQ=Array.isArray(d.customQ)?d.customQ.filter(q=>typeof q==='string'&&q.length<=80):[];
+    autoQ=!!d.autoQ;$('chkAuto').checked=autoQ;
+    dayQ=(d.dayQ&&typeof d.dayQ==='object')?d.dayQ:{};
     if(Number.isInteger(d.days)&&d.days>=0&&d.days<=99){days=d.days;$('inDays').value=d.custom||''}
     if(['gold','red','blue'].includes(d.theme)){
       poster.dataset.theme=d.theme;
       [...$('themes').children].forEach(x=>x.classList.toggle('on',x.dataset.t===d.theme));
     }
     if(FM[d.fmt])setFmt(d.fmt);
-    renderDays();
+    renderDays();refreshQSelect();
   }finally{restoring=false}
 }
 function loadState(){
@@ -751,7 +821,7 @@ $('btnReset').onclick=()=>{
   applyState(DEFAULTS);
 };
 loadState();
-renderDays();applyFit();
+renderDays();refreshQSelect();applyFit();
 </script>
 </body>
 </html>
