@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>激戰黃金週｜倒數激勵海報</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --ui-bg:#15161b; --ui-panel:#1d1f26; --ui-line:#2e313b; --ui-text:#f2f2f5; --ui-mute:#9a9eab;
+  --ui-accent:#E09F3E;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){ --ui-bg:#ececf0; --ui-panel:#ffffff; --ui-line:#d6d8e0; --ui-text:#16171c; --ui-mute:#5d6170; }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{overflow-x:hidden}
+.tag,.title .a,.title .b,.foot .team,.foot .date,.num{white-space:nowrap}
+body{background:var(--ui-bg);color:var(--ui-text);font-family:'Noto Sans TC',system-ui,sans-serif;min-height:100vh}
+.app{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:24px;flex-wrap:wrap}
+
+/* ===== 海報舞台 ===== */
+.stage[data-fmt="a4"]{--h:764px}
+.stage{--scale:1;--h:960px;width:calc(540px*var(--scale));height:calc(var(--h)*var(--scale));flex:none;border-radius:6px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#poster{
+  /* 主題變數 */
+  --bg:#0B0C10; --bg2:#14080b; --glow:#D90429; --glow2:#FF3B30;
+  --g1:#FFF3B0; --g2:#E09F3E; --g3:#9E6B1E; --ink:#0B0C10;
+  --beam:rgba(255,59,48,.20);
+  width:540px;height:var(--h);position:relative;overflow:hidden;
+  transform:scale(var(--scale));transform-origin:top left;
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 52%, color-mix(in srgb,var(--glow) 55%,transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 120% 40% at 50% 110%, color-mix(in srgb,var(--glow) 40%,transparent) 0%, transparent 70%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,var(--bg) 100%);
+  font-family:'Noto Sans TC',sans-serif;color:#fff;
+}
+#poster[data-theme="red"]{--bg:#140203;--bg2:#2a0508;--glow:#ff1f1f;--glow2:#ff6a3d;--g1:#ffffff;--g2:#ffd2c4;--g3:#ff6a5a;--beam:rgba(255,255,255,.14)}
+#poster[data-theme="blue"]{--bg:#050a1c;--bg2:#0a1640;--glow:#2447d6;--glow2:#4d7bff;--g1:#FFF3B0;--g2:#E09F3E;--g3:#9E6B1E;--beam:rgba(77,123,255,.22)}
+
+.layer{position:absolute;inset:0;pointer-events:none}
+.beams{background:
+  linear-gradient(115deg,transparent 18%,var(--beam) 18.5%,transparent 30%),
+  linear-gradient(115deg,transparent 46%,var(--beam) 46.4%,transparent 52%),
+  linear-gradient(115deg,transparent 70%,var(--beam) 70.3%,transparent 82%);
+  mix-blend-mode:screen;opacity:.9}
+.speed{background:repeating-linear-gradient(-62deg,transparent 0 26px,rgba(255,255,255,.035) 26px 28px,transparent 28px 70px)}
+.vignette{background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.65) 100%)}
+.grain{opacity:.5;mix-blend-mode:overlay}
+.frame{position:absolute;inset:16px;border:1.5px solid color-mix(in srgb,var(--g2) 55%,transparent);pointer-events:none}
+.frame::before,.frame::after{content:"";position:absolute;width:26px;height:26px;border:3px solid var(--g1)}
+.frame::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.frame::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+
+.gold{background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 52%,var(--g3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+
+/* 頂部標籤 */
+.tag{position:absolute;top:48px;left:50%;transform:translateX(-50%) skewX(-12deg);
+  background:linear-gradient(90deg,var(--g3),var(--g2),var(--g1),var(--g2),var(--g3));
+  color:var(--ink);padding:9px 26px;font-family:'Oswald',sans-serif;font-weight:700;font-size:17px;letter-spacing:.2em;white-space:nowrap;
+  box-shadow:0 0 24px color-mix(in srgb,var(--g2) 55%,transparent),0 4px 0 rgba(0,0,0,.45)}
+.tag span{display:inline-block;transform:skewX(12deg)}
+
+/* 主標題 */
+.title{position:absolute;top:118px;left:0;right:0;text-align:center;font-weight:900;transform:skewX(-8deg);line-height:1}
+.title .a{display:block;font-size:112px;letter-spacing:.06em;
+  background:linear-gradient(180deg,#fff 0%,#ffe9e4 40%,var(--glow2) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 22px color-mix(in srgb,var(--glow2) 70%,transparent)) drop-shadow(0 6px 0 rgba(0,0,0,.55))}
+.title .b{display:block;margin-top:2px;font-size:70px;letter-spacing:.12em;
+  filter:drop-shadow(0 3px 0 #4a2f08) drop-shadow(0 7px 0 rgba(0,0,0,.6)) drop-shadow(0 0 18px color-mix(in srgb,var(--g2) 45%,transparent))}
+.sub{position:absolute;top:326px;left:0;right:0;text-align:center;font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:.5em;color:var(--g1);opacity:.9}
+.sub::before,.sub::after{content:"";display:inline-block;width:46px;height:1px;background:var(--g2);vertical-align:middle;margin:0 14px}
+
+/* 核心倒數 */
+.core{position:absolute;top:346px;left:0;right:0;height:296px;display:flex;align-items:center;justify-content:center}
+.rings{position:absolute;width:330px;height:330px}
+.core .lbl{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-weight:900;font-size:22px;letter-spacing:.4em;padding-left:.4em;color:#fff;text-shadow:0 0 12px var(--glow2)}
+.num{position:relative;font-family:'Bebas Neue','Oswald',sans-serif;font-size:260px;line-height:1;transform:skewX(-8deg);margin-top:26px;
+  filter:drop-shadow(0 0 2px var(--g1)) drop-shadow(0 8px 0 #3a2406) drop-shadow(0 16px 18px rgba(0,0,0,.7)) drop-shadow(0 0 40px color-mix(in srgb,var(--glow2) 65%,transparent));white-space:nowrap}
+.num.long{font-size:150px;font-family:'Noto Sans TC',sans-serif;font-weight:900;letter-spacing:.04em}
+.unit{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-family:'Oswald',sans-serif;font-size:15px;letter-spacing:.6em;padding-left:.6em;color:var(--g1);opacity:.95;white-space:nowrap}
+
+/* 開打日徽章 */
+.kick{position:absolute;left:30px;top:358px;padding:8px 18px;text-align:center;white-space:nowrap;
+  transform:rotate(-6deg) skewX(-10deg);transform-origin:center;
+  background:linear-gradient(180deg,var(--glow2),var(--glow));border:2px solid var(--g1);
+  box-shadow:0 0 0 3px rgba(0,0,0,.45),0 0 28px color-mix(in srgb,var(--glow2) 70%,transparent),4px 6px 0 rgba(0,0,0,.5)}
+.kick::after{content:"";position:absolute;inset:3px;border:1px solid color-mix(in srgb,var(--g1) 45%,transparent);pointer-events:none}
+.kick small{display:block;font-family:'Oswald',sans-serif;font-weight:700;font-size:10px;line-height:1.2;letter-spacing:.35em;color:var(--g1)}
+.kick b{display:block;font-weight:900;font-size:28px;line-height:1.3;letter-spacing:.1em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 14px rgba(255,255,255,.35)}
+
+/* 金句 */
+.quote{position:absolute;top:672px;left:44px;right:44px;padding:20px 22px;text-align:center;
+  background:linear-gradient(180deg,rgba(11,12,16,.82),rgba(11,12,16,.6));
+  border:2px solid var(--g2);transform:skewX(-6deg);
+  box-shadow:0 0 0 4px rgba(0,0,0,.35),0 0 30px color-mix(in srgb,var(--g2) 45%,transparent),inset 0 0 30px color-mix(in srgb,var(--glow) 35%,transparent)}
+.quote p{transform:skewX(6deg);font-weight:900;font-size:27px;line-height:1.45;letter-spacing:.05em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 16px rgba(255,255,255,.18);word-break:break-all}
+.quote::before{content:"";position:absolute;left:-2px;top:12px;bottom:12px;width:6px;background:var(--glow2);box-shadow:0 0 14px var(--glow2)}
+
+/* 底部 */
+.foot{position:absolute;left:44px;right:44px;bottom:44px;text-align:center}
+.foot .team{font-weight:900;font-size:30px;letter-spacing:.2em;padding-left:.2em}
+.foot .line{height:2px;margin:12px auto;width:70%;background:linear-gradient(90deg,transparent,var(--g2),transparent)}
+.foot .date{font-family:'Oswald',sans-serif;font-size:19px;letter-spacing:.22em;color:var(--g1)}
+
+/* ===== A4 直式版面（540×764，比例 1:√2） ===== */
+#poster[data-fmt="a4"] .tag{top:34px;font-size:15px;padding:7px 22px}
+#poster[data-fmt="a4"] .title{top:82px}
+#poster[data-fmt="a4"] .title .a{font-size:92px}
+#poster[data-fmt="a4"] .title .b{font-size:58px}
+#poster[data-fmt="a4"] .sub{top:256px;font-size:12px}
+#poster[data-fmt="a4"] .core{top:276px;height:240px}
+#poster[data-fmt="a4"] .rings{width:270px;height:270px}
+#poster[data-fmt="a4"] .core .lbl{font-size:19px;top:4px}
+#poster[data-fmt="a4"] .num{font-size:205px;margin-top:20px}
+#poster[data-fmt="a4"] .num.long{font-size:120px}
+#poster[data-fmt="a4"] .unit{font-size:13px}
+#poster[data-fmt="a4"] .quote{top:530px;left:40px;right:40px;padding:15px 20px}
+#poster[data-fmt="a4"] .quote p{font-size:22px}
+#poster[data-fmt="a4"] .foot{bottom:36px}
+#poster[data-fmt="a4"] .foot .team{font-size:26px}
+#poster[data-fmt="a4"] .foot .line{margin:9px auto}
+#poster[data-fmt="a4"] .foot .date{font-size:16px}
+.theme.two{grid-template-columns:repeat(2,1fr)}
+.theme small{font-weight:500;color:var(--ui-mute);font-size:11px}
+.theme .ico{display:block;border-radius:3px;background:linear-gradient(160deg,#FFF3B0,#E09F3E 55%,#9E6B1E);margin:2px 0}
+
+/* ===== 控制面板 ===== */
+.panel{width:380px;max-width:100%;background:var(--ui-panel);border:1px solid var(--ui-line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:18px}
+.panel h2{font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px}
+.panel h2 i{width:8px;height:20px;background:var(--ui-accent);display:inline-block;transform:skewX(-14deg)}
+.field{display:flex;flex-direction:column;gap:7px}
+.field>label,.field>.h{font-size:13px;color:var(--ui-mute);font-weight:700;letter-spacing:.05em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button,input,textarea{font:inherit;color:var(--ui-text)}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--ui-line);background:transparent;cursor:pointer;font-weight:700;font-size:14px;transition:.15s}
+.chip:hover{border-color:var(--ui-accent)}
+.chip.on{background:var(--ui-accent);border-color:var(--ui-accent);color:#1a1205}
+input[type=text],input[type=number],textarea{width:100%;background:var(--ui-bg);border:1px solid var(--ui-line);border-radius:8px;padding:10px 12px;font-size:15px;outline:none}
+input:focus,textarea:focus{border-color:var(--ui-accent)}
+textarea{resize:vertical;min-height:70px;line-height:1.5}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1}
+.theme{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.theme button{border:2px solid var(--ui-line);background:var(--ui-bg);border-radius:10px;padding:8px 4px;cursor:pointer;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px}
+.theme button.on{border-color:var(--ui-accent)}
+.sw{width:100%;height:22px;border-radius:5px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns .btn{min-width:140px}
+.btn{flex:1;padding:13px;border:0;border-radius:10px;font-weight:900;font-size:15px;cursor:pointer}
+.btn.pri{background:linear-gradient(180deg,#FFF3B0,#E09F3E);color:#1a1205}
+.btn.sec{background:transparent;border:1px solid var(--ui-line)}
+.btn:disabled{opacity:.6;cursor:wait}
+.hint{font-size:12px;color:var(--ui-mute);line-height:1.5}
+
+@media print{
+  body{background:#fff}.panel{display:none}.app{padding:0;display:block}
+  .stage{box-shadow:none;border-radius:0;margin:0}
+  body{min-height:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (max-width:960px){.app{flex-direction:column;align-items:center;padding:12px}.panel{width:100%;max-width:540px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <div id="poster" data-theme="gold">
+      <div class="layer beams"></div>
+      <div class="layer speed"></div>
+      <svg class="layer" id="sparks" viewBox="0 0 540 960" width="540" height="960"></svg>
+      <svg class="layer grain" width="540" height="960"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+      <div class="layer vignette"></div>
+      <div class="frame"></div>
+
+      <div class="tag"><span id="pTag">2026 GOLDEN WEEK SPRINT</span></div>
+
+      <div class="title"><span class="a" id="pA">激戰</span><span class="b gold" id="pB">黃金週</span></div>
+      <div class="sub">FINAL COUNTDOWN</div>
+
+      <div class="core">
+        <svg class="rings" viewBox="0 0 330 330">
+          <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--g1)"/><stop offset="1" stop-color="var(--g3)"/></linearGradient></defs>
+          <circle cx="165" cy="165" r="158" fill="none" stroke="url(#rg)" stroke-width="2" stroke-dasharray="3 9" opacity=".8"/>
+          <circle cx="165" cy="165" r="140" fill="none" stroke="var(--glow2)" stroke-width="3" stroke-dasharray="120 40 30 40" opacity=".75" transform="rotate(-20 165 165)"/>
+          <circle cx="165" cy="165" r="122" fill="none" stroke="url(#rg)" stroke-width="1" opacity=".5"/>
+        </svg>
+        <div class="lbl" id="pLbl">倒數</div>
+        <div class="num gold" id="pNum">3</div>
+        <div class="unit" id="pUnit">DAYS TO GO</div>
+      </div>
+
+      <div class="kick" id="pKick"><small>KICK-OFF</small><b id="pKickT">開打日</b></div>
+
+      <div class="quote"><p id="pQuote">每一秒都是關鍵，全力衝刺不留遺憾！</p></div>
+
+      <div class="foot">
+        <div class="team gold" id="pTeam">鋒芒戰隊</div>
+        <div class="line"></div>
+        <div class="date" id="pDate">2026.10.01 – 10.07</div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <h2><i></i>即時編輯面板</h2>
+
+    <div class="field">
+      <span class="h">輸出版面</span>
+      <div class="theme two" id="fmts">
+        <button data-f="phone" class="on"><span class="ico" style="width:22px;height:39px"></span>手機 9:16<small>1080 × 1920</small></button>
+        <button data-f="a4"><span class="ico" style="width:28px;height:39px"></span>A4 直式<small>2480 × 3508</small></button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="h">倒數天數</span>
+      <div class="chips" id="chips"></div>
+      <div class="row"><input type="number" id="inDays" min="0" max="99" placeholder="自訂天數（0 = 決戰日）"></div>
+    </div>
+
+    <div class="field"><label for="inTag">頂部標籤</label><input type="text" id="inTag" value="2026 GOLDEN WEEK SPRINT"></div>
+    <div class="field"><label for="inTitle">標題（前兩字為紅光大字，其餘為金字）</label><input type="text" id="inTitle" value="激戰黃金週"></div>
+    <div class="field"><label for="inKick">開打日徽章文字（留空則隱藏）</label><input type="text" id="inKick" value="開打日" maxlength="6"></div>
+    <div class="field"><label for="inQuote">激勵金句</label><textarea id="inQuote">每一秒都是關鍵，全力衝刺不留遺憾！</textarea></div>
+    <div class="field"><label for="inDate">活動日期區間</label><input type="text" id="inDate" value="2026.10.01 – 10.07"></div>
+    <div class="field"><label for="inTeam">團隊名稱</label><input type="text" id="inTeam" value="鋒芒戰隊"></div>
+
+    <div class="field">
+      <span class="h">視覺色系</span>
+      <div class="theme" id="themes">
+        <button data-t="gold" class="on"><span class="sw" style="background:linear-gradient(90deg,#0B0C10 0 40%,#D90429 40% 70%,#E09F3E 70%)"></span>黑金熱血</button>
+        <button data-t="red"><span class="sw" style="background:linear-gradient(90deg,#140203 0 40%,#ff1f1f 40% 70%,#ffffff 70%)"></span>烈焰紅黑</button>
+        <button data-t="blue"><span class="sw" style="background:linear-gradient(90deg,#050a1c 0 40%,#2447d6 40% 70%,#E09F3E 70%)"></span>皇室藍金</button>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="btn pri" id="btnDl">下載 PNG 海報</button>
+      <button class="btn sec" id="btnPdf">下載 PDF</button>
+      <button class="btn sec" id="btnPrint">瀏覽器列印</button>
+    </div>
+    <div class="btns"><button class="btn sec" id="btnReset">重設為預設值</button></div>
+    <p class="hint">✓ 你修改的文字、天數、色系與版面會自動儲存在此瀏覽器，下次開啟會保留。</p>
+    <p class="hint">匯出尺寸：手機 1080 × 1920、A4 2480 × 3508（300dpi），僅包含海報本體。若預覽環境封鎖列印功能，請改按「下載 PDF」，再用 PDF 檔列印（A4 版會剛好填滿一頁）。瀏覽器列印時請關閉「頁首頁尾」並選「實際大小」。若匯出失敗，請確認網路可載入字型後再試。</p>
+  </aside>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const poster=$('poster'), stage=$('stage');
+
+/* 火星粒子（固定種子，確保每次一致） */
+(function(){
+  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  const svg=$('sparks');let h='';
+  for(let i=0;i<46;i++){
+    const x=r()*540,y=r()*960,R=.7+r()*2.4,o=.25+r()*.6,gold=r()>.45;
+    h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R.toFixed(1)}" fill="${gold?'var(--g1)':'var(--glow2)'}" opacity="${o.toFixed(2)}"/>`;
+    if(r()>.7)h+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x-14).toFixed(1)}" y2="${(y+26).toFixed(1)}" stroke="var(--g1)" stroke-width="1" opacity="${(o*.6).toFixed(2)}"/>`;
+  }
+  svg.innerHTML=h;
+})();
+
+/* 倒數狀態 */
+let days=3;
+const presets=[[7,'7'],[5,'5'],[3,'3'],[2,'2'],[1,'1'],[0,'決戰日']];
+const chips=$('chips');
+presets.forEach(([v,t])=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.dataset.v=v;b.onclick=()=>{days=v;$('inDays').value='';renderDays()};chips.appendChild(b)});
+
+function renderDays(){
+  const n=$('pNum');
+  if(days===0){n.textContent='決戰日';n.classList.add('long');$('pLbl').textContent='今日';$('pUnit').textContent='SHOWDOWN DAY';}
+  else{n.textContent=days;n.classList.remove('long');$('pLbl').textContent='倒數';$('pUnit').textContent=days===1?'DAY TO GO':'DAYS TO GO';}
+  [...chips.children].forEach(c=>c.classList.toggle('on',+c.dataset.v===days&&$('inDays').value===''));
+  applyFit();
+}
+$('inDays').addEventListener('input',e=>{
+  const v=e.target.value;if(v==='')return;
+  days=Math.max(0,Math.min(99,parseInt(v,10)||0));renderDays();
+});
+
+/* 文字綁定 */
+const bind=(i,fn)=>$(i).addEventListener('input',e=>fn(e.target.value));
+bind('inKick',v=>$('pKickT').textContent=v);
+bind('inTag',v=>$('pTag').textContent=v||' ');
+bind('inQuote',v=>$('pQuote').textContent=v||' ');
+bind('inDate',v=>$('pDate').textContent=v||' ');
+bind('inTeam',v=>$('pTeam').textContent=v||' ');
+bind('inTitle',v=>{const a=[...v];$('pA').textContent=a.slice(0,2).join('');$('pB').textContent=a.slice(2).join('');$('pB').style.display=a.length>2?'block':'none'});
+
+/* 主題 */
+$('themes').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  poster.dataset.theme=b.dataset.t;
+  [...$('themes').children].forEach(x=>x.classList.toggle('on',x===b));
+});
+
+/* 版面規格：h 為畫布高度，scale 為匯出倍率 */
+const FM={phone:{h:960,scale:2,name:'手機'},a4:{h:764,scale:2480/540,name:'A4'}};
+let FMT='phone';
+
+/* 預覽縮放（僅縮放顯示，不影響匯出） */
+function fit(){
+  const wide=window.innerWidth>960;
+  const availW=wide?Math.min(540,window.innerWidth-380-80):window.innerWidth-24;
+  const availH=window.innerHeight-48;
+  const s=Math.min(1,availW/540,wide?availH/FM[FMT].h:1);
+  document.documentElement.style.setProperty('--scale',Math.max(.3,s));
+  stage.style.setProperty('--scale',Math.max(.3,s));
+  poster.style.setProperty('--scale',Math.max(.3,s));
+}
+addEventListener('resize',fit);fit();
+
+/* ===== 以 Canvas 直接繪製海報（不依賴 html2canvas，字型、漸層、光暈都能正確輸出） ===== */
+const LAYOUT={
+  phone:{tag:{top:48,fs:17,py:9,px:26},title:{top:118,a:112,b:70},sub:{top:326,fs:14},
+    core:{top:346,h:296,ring:330,lblFs:22,lblTop:10,numFs:260,numMt:26,longFs:150,unitFs:15},
+    quote:{top:672,side:44,px:22,py:20,fs:27},foot:{bottom:44,team:30,gap:12,date:19},
+    kick:{x:30,y:358,fs:28,px:18,py:8,small:10,maxW:150}},
+  a4:{tag:{top:34,fs:15,py:7,px:22},title:{top:82,a:92,b:58},sub:{top:256,fs:12},
+    core:{top:276,h:240,ring:270,lblFs:19,lblTop:4,numFs:205,numMt:20,longFs:120,unitFs:13},
+    quote:{top:530,side:40,px:20,py:15,fs:22},foot:{bottom:36,team:26,gap:9,date:16},
+    kick:{x:28,y:282,fs:22,px:14,py:7,small:9,maxW:120}}
+};
+const CJK='"Noto Sans TC",sans-serif', OSW='"Oswald",sans-serif', BEB='"Bebas Neue","Oswald",sans-serif';
+
+function parseColor(c){
+  c=(c||'').trim();let m;
+  if(c[0]==='#'){let h=c.slice(1);if(h.length===3)h=[...h].map(x=>x+x).join('');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16),1]}
+  m=c.match(/rgba?\(([^)]+)\)/);
+  if(m){const p=m[1].split(',').map(parseFloat);return[p[0],p[1],p[2],p[3]===undefined?1:p[3]]}
+  return[255,255,255,1];
+}
+const rgba=(c,a)=>{const p=parseColor(c);return`rgba(${p[0]},${p[1]},${p[2]},${a})`};
+function readTheme(){
+  const cs=getComputedStyle(poster),g=n=>cs.getPropertyValue('--'+n).trim();
+  return{bg:g('bg'),bg2:g('bg2'),glow:g('glow'),glow2:g('glow2'),g1:g('g1'),g2:g('g2'),g3:g('g3'),ink:g('ink'),beam:g('beam')};
+}
+function vgrad(ctx,y0,y1,stops){const g=ctx.createLinearGradient(0,y0,0,y1);stops.forEach(([o,c])=>g.addColorStop(o,c));return g}
+function ellipseFill(ctx,cx,cy,rx,ry,stops){
+  ctx.save();ctx.translate(cx,cy);ctx.scale(1,ry/rx);
+  const g=ctx.createRadialGradient(0,0,0,0,0,rx);stops.forEach(([o,c])=>g.addColorStop(o,c));
+  ctx.fillStyle=g;ctx.fillRect(-4000,-4000,8000,8000);ctx.restore();
+}
+function skewAround(ctx,cx,cy,deg){ctx.translate(cx,cy);ctx.transform(1,0,Math.tan(deg*Math.PI/180),1,0,0);ctx.translate(-cx,-cy)}
+function measureSp(ctx,t,sp){let w=0,n=0;for(const ch of t){w+=ctx.measureText(ch).width;n++}return w+sp*Math.max(0,n-1)}
+function spacedAt(ctx,t,x,y,sp){ctx.textAlign='left';for(const ch of t){ctx.fillText(ch,x,y);x+=ctx.measureText(ch).width+sp}}
+function spacedC(ctx,t,cx,y,sp){spacedAt(ctx,t,cx-measureSp(ctx,t,sp)/2,y,sp)}
+/* 一層文字：fill 顏色/漸層、可選陰影與位移 */
+function layer(ctx,t,cx,y,sp,o){
+  ctx.save();ctx.fillStyle=o.fill;
+  if(o.shadow){ctx.shadowColor=o.shadow;ctx.shadowBlur=o.blur||0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0}
+  spacedC(ctx,t,cx+(o.ox||0),y+(o.oy||0),sp);ctx.restore();
+}
+
+/* ===== 自動適配字級：文字過長時自動縮小，避免超出版面或互相重疊 ===== */
+const _mc=document.createElement('canvas').getContext('2d');
+function fitSize(base,min,wfn,maxW){let s=base;while(s>min&&wfn(s)>maxW)s--;return s}
+function wrapQuote(txt,s,innerW){
+  _mc.font=`900 ${s}px ${CJK}`;
+  const sp=s*.05,lines=[];let cur='',cw=0;
+  for(const ch of txt){
+    if(ch==='\n'){lines.push(cur);cur='';cw=0;continue}
+    const w=_mc.measureText(ch).width+sp;
+    if(cw+w-sp>innerW&&cur){lines.push(cur);cur='';cw=0}
+    cur+=ch;cw+=w;
+  }
+  lines.push(cur);return lines;
+}
+function fittedLayout(f){
+  const L=JSON.parse(JSON.stringify(LAYOUT[f])),W=540,H=FM[f].h,MAXW=440;
+  const tag=$('pTag').textContent,A=$('pA').textContent,B=$('pB').textContent,
+        Q=$('pQuote').textContent,team=$('pTeam').textContent,date=$('pDate').textContent;
+  const w=(font,t,em,extraEm)=>s=>{_mc.font=font(s);return measureSp(_mc,t,s*em)+s*(extraEm||0)};
+  L.tag.fs=fitSize(L.tag.fs,9,s=>w(x=>`700 ${x}px ${OSW}`,tag,.2,.2)(s)+2*L.tag.px,MAXW);
+  L.title.a=fitSize(L.title.a,40,w(x=>`900 ${x}px ${CJK}`,A,.06),450);
+  L.title.b=fitSize(L.title.b,30,w(x=>`900 ${x}px ${CJK}`,B,.12),450);
+  L.foot.team=fitSize(L.foot.team,14,w(x=>`900 ${x}px ${CJK}`,team,.2),MAXW);
+  L.foot.date=fitSize(L.foot.date,10,w(x=>`500 ${x}px ${OSW}`,date,.22),MAXW);
+  L.core.longFs=fitSize(L.core.longFs,60,w(x=>`900 ${x}px ${CJK}`,'決戰日',.04),400);
+  L.kick.fs=fitSize(L.kick.fs,12,w(x=>`900 ${x}px ${CJK}`,$('pKickT').textContent.trim(),.1,.1),L.kick.maxW);
+  /* 金句：高度不得壓到底部資訊區 */
+  const Fo=L.foot,tot=Fo.team*1.45+Fo.gap+2+Fo.gap+Fo.date*1.48,footTop=H-Fo.bottom-tot;
+  const maxBoxH=footTop-L.quote.top-16,innerW=W-2*L.quote.side-2*L.quote.px-4;
+  let s=L.quote.fs;
+  for(;s>12;s--){const n=wrapQuote(Q,s,innerW).length;if(n*s*1.45+2*L.quote.py+4<=maxBoxH)break}
+  L.quote.fs=s;
+  return L;
+}
+function applyFit(){
+  const L=fittedLayout(FMT),isLong=$('pNum').classList.contains('long');
+  poster.querySelector('.tag').style.fontSize=L.tag.fs+'px';
+  $('pA').style.fontSize=L.title.a+'px';
+  $('pB').style.fontSize=L.title.b+'px';
+  $('pQuote').style.fontSize=L.quote.fs+'px';
+  $('pTeam').style.fontSize=L.foot.team+'px';
+  $('pDate').style.fontSize=L.foot.date+'px';
+  $('pNum').style.fontSize=isLong?L.core.longFs+'px':'';
+  const k=L.kick,ke=$('pKick');
+  ke.style.display=$('pKickT').textContent.trim()?'':'none';
+  ke.style.left=k.x+'px';ke.style.top=k.y+'px';ke.style.padding=k.py+'px '+k.px+'px';
+  ke.querySelector('small').style.fontSize=k.small+'px';
+  $('pKickT').style.fontSize=k.fs+'px';
+}
+document.addEventListener('input',()=>applyFit());
+if(document.fonts){document.fonts.ready.then(applyFit);document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',applyFit)}
+
+async function drawPoster(){
+  const F=FM[FMT],L=fittedLayout(FMT),T=readTheme(),W=540,H=F.h;
+  const sample=[$('pTag').textContent,$('pA').textContent,$('pB').textContent,$('pQuote').textContent,$('pTeam').textContent,$('pDate').textContent,$('pLbl').textContent,$('pNum').textContent,$('pUnit').textContent,'倒數今日決戰日0123456789 FINAL COUNTDOWN DAYS TO GO SHOWDOWN DAY'].join('');
+  try{
+    await Promise.all([
+      document.fonts.load('900 100px "Noto Sans TC"',sample),
+      document.fonts.load('700 20px "Oswald"',sample),
+      document.fonts.load('500 20px "Oswald"',sample),
+      document.fonts.load('400 100px "Bebas Neue"','0123456789')
+    ]);
+    await document.fonts.ready;
+  }catch(e){}
+
+  const cv=document.createElement('canvas');
+  cv.width=Math.round(W*F.scale);cv.height=Math.round(H*F.scale);
+  const ctx=cv.getContext('2d'),K=cv.width/W;
+  ctx.scale(K,K);
+
+  /* 背景與光暈 */
+  ctx.fillStyle=vgrad(ctx,0,H,[[0,T.bg],[.55,T.bg2],[1,T.bg]]);ctx.fillRect(0,0,W,H);
+  ellipseFill(ctx,W/2,H*.52,W*.9,H*.45,[[0,rgba(T.glow,.55)],[.7,rgba(T.glow,0)]]);
+  ellipseFill(ctx,W/2,H*1.1,W*1.2,H*.4,[[0,rgba(T.glow,.4)],[.7,rgba(T.glow,0)]]);
+
+  /* 斜切光束 */
+  {
+    const a=115*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a),len=Math.abs(W*dx)+Math.abs(H*dy);
+    const bx=W/2-dx*len/2,by=H/2-dy*len/2,ex=W/2+dx*len/2,ey=H/2+dy*len/2;
+    ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.9;
+    [[.18,.185,.30],[.46,.464,.52],[.70,.703,.82]].forEach(([s,m,e])=>{
+      const g=ctx.createLinearGradient(bx,by,ex,ey);
+      g.addColorStop(0,rgba(T.beam,0));g.addColorStop(s,rgba(T.beam,0));g.addColorStop(m,T.beam);g.addColorStop(e,rgba(T.beam,0));g.addColorStop(1,rgba(T.beam,0));
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    });
+    ctx.restore();
+  }
+
+  /* 速度線 */
+  {
+    const th=-62*Math.PI/180,phi=Math.atan2(-Math.cos(th),Math.sin(th));
+    ctx.save();ctx.translate(W/2,H/2);ctx.rotate(phi);ctx.fillStyle='rgba(255,255,255,.035)';
+    for(let n=-24;n<=24;n++)ctx.fillRect(n*70+26,-1400,2,2800);
+    ctx.restore();
+  }
+
+  /* 火星粒子（沿用畫面上的同一組座標） */
+  $('sparks').querySelectorAll('circle').forEach(c=>{
+    ctx.save();ctx.globalAlpha=parseFloat(c.getAttribute('opacity'))||1;
+    ctx.fillStyle=(c.getAttribute('fill')||'').includes('g1')?T.g1:T.glow2;
+    ctx.beginPath();ctx.arc(+c.getAttribute('cx'),+c.getAttribute('cy'),+c.getAttribute('r'),0,Math.PI*2);ctx.fill();ctx.restore();
+  });
+  $('sparks').querySelectorAll('line').forEach(l=>{
+    ctx.save();ctx.globalAlpha=parseFloat(l.getAttribute('opacity'))||1;ctx.strokeStyle=T.g1;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(+l.getAttribute('x1'),+l.getAttribute('y1'));ctx.lineTo(+l.getAttribute('x2'),+l.getAttribute('y2'));ctx.stroke();ctx.restore();
+  });
+
+  /* 暗角 */
+  ellipseFill(ctx,W/2,H/2,W/2*Math.SQRT2,H/2*Math.SQRT2,[[0,'rgba(0,0,0,0)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.65)']]);
+
+  /* 邊框 */
+  ctx.strokeStyle=rgba(T.g2,.55);ctx.lineWidth=1.5;ctx.strokeRect(16.75,16.75,W-33.5,H-33.5);
+  ctx.fillStyle=T.g1;
+  ctx.fillRect(15.5,15.5,26,3);ctx.fillRect(15.5,15.5,3,26);
+  ctx.fillRect(W-15.5-26,H-15.5-3,26,3);ctx.fillRect(W-15.5-3,H-15.5-26,3,26);
+
+  /* 頂部標籤 */
+  {
+    const t=L.tag,txt=$('pTag').textContent,sp=t.fs*.2;
+    ctx.font=`700 ${t.fs}px ${OSW}`;
+    const tw=measureSp(ctx,txt,sp)+sp,bw=tw+2*t.px,bh=Math.round(t.fs*1.48)+2*t.py,x=W/2-bw/2,y=t.top;
+    ctx.save();skewAround(ctx,W/2,y+bh/2,-12);
+    ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x,y+4,bw,bh);
+    const g=ctx.createLinearGradient(x,0,x+bw,0);
+    [[0,T.g3],[.25,T.g2],[.5,T.g1],[.75,T.g2],[1,T.g3]].forEach(([o,c])=>g.addColorStop(o,c));
+    ctx.shadowColor=rgba(T.g2,.55);ctx.shadowBlur=24*K;ctx.fillStyle=g;ctx.fillRect(x,y,bw,bh);
+    ctx.restore();
+    ctx.save();ctx.font=`700 ${t.fs}px ${OSW}`;ctx.textBaseline='alphabetic';
+    const asc=ctx.measureText('H').actualBoundingBoxAscent;
+    ctx.fillStyle=T.ink;spacedC(ctx,txt,W/2-sp/2,y+bh/2+asc/2,sp);ctx.restore();
+  }
+
+  /* 主標題 */
+  {
+    const tt=L.title,tA=tt.a,tB=tt.b,cy=tt.top+(tA+tB+2)/2;
+    ctx.save();skewAround(ctx,W/2,cy,-8);ctx.textBaseline='middle';
+    const aTxt=$('pA').textContent,bTxt=$('pB').textContent,showB=$('pB').style.display!=='none'&&bTxt.trim();
+    ctx.font=`900 ${tA}px ${CJK}`;
+    const aY=tt.top+tA/2,spA=tA*.06;
+    layer(ctx,aTxt,W/2,aY,spA,{fill:'rgba(0,0,0,.55)',oy:6});
+    layer(ctx,aTxt,W/2,aY,spA,{fill:vgrad(ctx,aY-tA/2,aY+tA/2,[[0,'#ffffff'],[.4,'#ffe9e4'],[1,T.glow2]]),shadow:rgba(T.glow2,.7),blur:22*K});
+    if(showB){
+      ctx.font=`900 ${tB}px ${CJK}`;
+      const bY=tt.top+tA+2+tB/2,spB=tB*.12;
+      layer(ctx,bTxt,W/2,bY,spB,{fill:rgba(T.g2,1),shadow:rgba(T.g2,.45),blur:18*K});
+      layer(ctx,bTxt,W/2,bY,spB,{fill:'rgba(0,0,0,.6)',oy:10});
+      layer(ctx,bTxt,W/2,bY,spB,{fill:'rgba(0,0,0,.6)',oy:7});
+      layer(ctx,bTxt,W/2,bY,spB,{fill:'#4a2f08',oy:3});
+      layer(ctx,bTxt,W/2,bY,spB,{fill:vgrad(ctx,bY-tB/2,bY+tB/2,[[0,T.g1],[.52,T.g2],[1,T.g3]])});
+    }
+    ctx.restore();
+  }
+
+  /* FINAL COUNTDOWN */
+  {
+    const s=L.sub,txt='FINAL COUNTDOWN',sp=s.fs*.5;
+    ctx.font=`500 ${s.fs}px ${OSW}`;ctx.textBaseline='alphabetic';
+    const asc=ctx.measureText('H').actualBoundingBoxAscent,cy=s.top+s.fs*1.48/2;
+    const tw=measureSp(ctx,txt,sp)+sp,total=46+14+tw+14+46,x0=W/2-total/2;
+    ctx.save();ctx.globalAlpha=.9;ctx.fillStyle=T.g1;spacedAt(ctx,txt,x0+60,cy+asc/2,sp);ctx.restore();
+    ctx.fillStyle=T.g2;ctx.fillRect(x0,cy,46,1);ctx.fillRect(x0+60+tw+14,cy,46,1);
+  }
+
+  /* 核心倒數 */
+  {
+    const C=L.core,ringY=C.top+C.h/2;
+    ctx.save();ctx.translate(W/2,ringY);const rs=C.ring/330;ctx.scale(rs,rs);ctx.translate(-165,-165);
+    const rg=ctx.createLinearGradient(0,0,330,330);rg.addColorStop(0,T.g1);rg.addColorStop(1,T.g3);
+    ctx.strokeStyle=rg;ctx.lineWidth=2;ctx.globalAlpha=.8;ctx.setLineDash([3,9]);
+    ctx.beginPath();ctx.arc(165,165,158,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([120,40,30,40]);ctx.strokeStyle=T.glow2;ctx.lineWidth=3;ctx.globalAlpha=.75;
+    ctx.save();ctx.translate(165,165);ctx.rotate(-20*Math.PI/180);ctx.beginPath();ctx.arc(0,0,140,0,Math.PI*2);ctx.stroke();ctx.restore();
+    ctx.setLineDash([]);ctx.strokeStyle=rg;ctx.lineWidth=1;ctx.globalAlpha=.5;
+    ctx.beginPath();ctx.arc(165,165,122,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+
+    /* 「倒數」標籤 */
+    ctx.save();ctx.font=`900 ${C.lblFs}px ${CJK}`;ctx.textBaseline='middle';
+    layer(ctx,$('pLbl').textContent,W/2,C.top+C.lblTop+C.lblFs*1.45/2,C.lblFs*.4,{fill:'#fff',shadow:T.glow2,blur:12*K});
+    ctx.restore();
+
+    /* 大數字 */
+    const numTxt=$('pNum').textContent,isLong=$('pNum').classList.contains('long');
+    const fs=isLong?C.longFs:C.numFs,numCy=ringY+C.numMt/2,sp=isLong?fs*.04:0;
+    ctx.save();
+    ctx.font=isLong?`900 ${fs}px ${CJK}`:`400 ${fs}px ${BEB}`;
+    let y,top,bot;
+    if(isLong){ctx.textBaseline='middle';y=numCy;top=y-fs/2;bot=y+fs/2}
+    else{ctx.textBaseline='alphabetic';const asc=ctx.measureText('0').actualBoundingBoxAscent;y=ringY+4+asc/2;top=y-asc;bot=y}
+    skewAround(ctx,W/2,numCy,-8);
+    const gold=vgrad(ctx,top,bot,[[0,T.g1],[.52,T.g2],[1,T.g3]]);
+    layer(ctx,numTxt,W/2,y,sp,{fill:T.glow2,shadow:rgba(T.glow2,.65),blur:40*K});
+    layer(ctx,numTxt,W/2,y,sp,{fill:'rgba(0,0,0,.55)',oy:14,shadow:'rgba(0,0,0,.7)',blur:18*K});
+    layer(ctx,numTxt,W/2,y,sp,{fill:'#3a2406',oy:8});
+    layer(ctx,numTxt,W/2,y,sp,{fill:gold,shadow:T.g1,blur:2*K});
+    ctx.restore();
+
+    /* 單位 */
+    ctx.save();ctx.font=`500 ${C.unitFs}px ${OSW}`;ctx.textBaseline='alphabetic';
+    const asc=ctx.measureText('H').actualBoundingBoxAscent,uy=C.top+C.h-2-C.unitFs*1.48/2+asc/2;
+    ctx.globalAlpha=.95;ctx.fillStyle=T.g1;spacedC(ctx,$('pUnit').textContent,W/2,uy,C.unitFs*.6);ctx.restore();
+  }
+
+  /* 開打日徽章 */
+  {
+    const k=L.kick,txt=$('pKickT').textContent.trim();
+    if(txt){
+      ctx.save();
+      ctx.font=`900 ${k.fs}px ${CJK}`;const spB=k.fs*.1,bigW=measureSp(ctx,txt,spB)+spB;
+      ctx.font=`700 ${k.small}px ${OSW}`;const spS=k.small*.35,smallW=measureSp(ctx,'KICK-OFF',spS)+spS;
+      const cw=Math.max(bigW,smallW),bw=cw+2*k.px+4,bh=k.small*1.2+k.fs*1.3+2*k.py+4;
+      ctx.translate(k.x+bw/2,k.y+bh/2);ctx.rotate(-6*Math.PI/180);
+      ctx.transform(1,0,Math.tan(-10*Math.PI/180),1,0,0);ctx.translate(-bw/2,-bh/2);
+      ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(4,6,bw,bh);
+      ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(-3,-3,bw+6,bh+6);
+      ctx.save();ctx.shadowColor=rgba(T.glow2,.7);ctx.shadowBlur=28*K;
+      ctx.fillStyle=vgrad(ctx,0,bh,[[0,T.glow2],[1,T.glow]]);ctx.fillRect(0,0,bw,bh);ctx.restore();
+      ctx.strokeStyle=T.g1;ctx.lineWidth=2;ctx.strokeRect(1,1,bw-2,bh-2);
+      ctx.strokeStyle=rgba(T.g1,.45);ctx.lineWidth=1;ctx.strokeRect(5.5,5.5,bw-11,bh-11);
+      ctx.font=`700 ${k.small}px ${OSW}`;ctx.textBaseline='alphabetic';
+      const asc=ctx.measureText('H').actualBoundingBoxAscent;
+      ctx.fillStyle=T.g1;spacedC(ctx,'KICK-OFF',bw/2-spS/2,2+k.py+k.small*.6+asc/2,spS);
+      ctx.font=`900 ${k.fs}px ${CJK}`;ctx.textBaseline='middle';
+      const by=2+k.py+k.small*1.2+k.fs*1.3/2;
+      layer(ctx,txt,bw/2-spB/2,by,spB,{fill:'rgba(0,0,0,.55)',oy:2});
+      layer(ctx,txt,bw/2-spB/2,by,spB,{fill:'#fff',shadow:'rgba(255,255,255,.35)',blur:14*K});
+      ctx.restore();
+    }
+  }
+
+  /* 士氣金句 */
+  {
+    const Q=L.quote,txt=$('pQuote').textContent;
+    ctx.save();ctx.font=`900 ${Q.fs}px ${CJK}`;
+    const sp=Q.fs*.05,lh=Q.fs*1.45,innerW=W-2*Q.side-2*Q.px-4,lines=[];
+    let cur='',cw=0;
+    for(const ch of txt){
+      if(ch==='\n'){lines.push(cur);cur='';cw=0;continue}
+      const w=ctx.measureText(ch).width+sp;
+      if(cw+w-sp>innerW&&cur){lines.push(cur);cur='';cw=0}
+      cur+=ch;cw+=w;
+    }
+    lines.push(cur);
+    const x=Q.side,y=Q.top,w=W-2*Q.side,bh=lines.length*lh+2*Q.py+4;
+    ctx.save();skewAround(ctx,W/2,y+bh/2,-6);
+    ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=4;ctx.strokeRect(x-2,y-2,w+4,bh+4);
+    ctx.save();ctx.shadowColor=rgba(T.g2,.45);ctx.shadowBlur=30*K;
+    ctx.fillStyle=vgrad(ctx,y,y+bh,[[0,'rgba(11,12,16,.82)'],[1,'rgba(11,12,16,.6)']]);ctx.fillRect(x,y,w,bh);ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(x,y,w,bh);ctx.clip();
+    ctx.shadowColor=rgba(T.glow,.35);ctx.shadowBlur=30*K;ctx.fillStyle='#000';
+    ctx.beginPath();ctx.rect(x-200,y-200,w+400,bh+400);ctx.rect(x,y,w,bh);ctx.fill('evenodd');ctx.restore();
+    ctx.strokeStyle=T.g2;ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,bh-2);
+    ctx.save();ctx.shadowColor=T.glow2;ctx.shadowBlur=14*K;ctx.fillStyle=T.glow2;ctx.fillRect(x,y+12,6,bh-24);ctx.restore();
+    ctx.restore();
+    ctx.textBaseline='middle';
+    lines.forEach((ln,i)=>{
+      const cy=y+2+Q.py+lh*(i+.5);
+      layer(ctx,ln,W/2,cy,sp,{fill:'rgba(0,0,0,.6)',oy:2});
+      layer(ctx,ln,W/2,cy,sp,{fill:'#fff',shadow:'rgba(255,255,255,.18)',blur:16*K});
+    });
+    ctx.restore();
+  }
+
+  /* 底部資訊 */
+  {
+    const Fo=L.foot,teamH=Fo.team*1.45,dateH=Fo.date*1.48,tot=teamH+Fo.gap+2+Fo.gap+dateH,ft=H-Fo.bottom-tot;
+    ctx.save();ctx.font=`900 ${Fo.team}px ${CJK}`;ctx.textBaseline='middle';
+    layer(ctx,$('pTeam').textContent,W/2,ft+teamH/2,Fo.team*.2,{fill:vgrad(ctx,ft,ft+teamH,[[0,T.g1],[.52,T.g2],[1,T.g3]])});
+    ctx.restore();
+    const lw=(W-88)*.7,ly=ft+teamH+Fo.gap,lg=ctx.createLinearGradient(W/2-lw/2,0,W/2+lw/2,0);
+    lg.addColorStop(0,rgba(T.g2,0));lg.addColorStop(.5,T.g2);lg.addColorStop(1,rgba(T.g2,0));
+    ctx.fillStyle=lg;ctx.fillRect(W/2-lw/2,ly,lw,2);
+    ctx.save();ctx.font=`500 ${Fo.date}px ${OSW}`;ctx.textBaseline='alphabetic';
+    const asc=ctx.measureText('H').actualBoundingBoxAscent,dy=ly+2+Fo.gap+dateH/2+asc/2;
+    ctx.fillStyle=T.g1;spacedC(ctx,$('pDate').textContent,W/2,dy,Fo.date*.22);ctx.restore();
+  }
+  return cv;
+}
+
+/* 下載 PNG */
+$('btnDl').onclick=async()=>{
+  const btn=$('btnDl');btn.disabled=true;btn.textContent='產生中…';
+  try{
+    const cv=await drawPoster();
+    const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
+    if(!blob)throw new Error('無法產生圖片（可能是記憶體不足，請改用手機版面再試）');
+    await saveFile(`激戰黃金週_${FM[FMT].name}_${days===0?'決戰日':'D-'+days}.png`,blob);
+  }catch(err){
+    console.error(err);
+    alert('匯出失敗：'+(err&&err.message?err.message:'未知錯誤')+'\n請改按「下載 PDF」或直接截圖。');
+  }finally{btn.disabled=false;btn.textContent='下載 PNG 海報'}
+};
+
+/* 檔案儲存：優先使用平台的 downloads 能力（預覽/發布頁面內直接下載會被擋），否則退回一般下載 */
+async function saveFile(filename,blob){
+  let dl=null;
+  try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads')}catch(e){dl=null}
+  if(dl){
+    try{await dl.save({filename,data:blob});return}
+    catch(err){
+      const c=err&&err.code;
+      if(c==='declined')return;
+      if(c==='host_unavailable'){alert('此裝置的 App 無法儲存檔案，請改用瀏覽器或電腦開啟此頁面再下載。');return}
+      throw err;
+    }
+  }
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+
+/* 版面切換 */
+function setFmt(f){
+  FMT=f;poster.dataset.fmt=f;stage.dataset.fmt=f;
+  [...$('fmts').children].forEach(x=>x.classList.toggle('on',x.dataset.f===f));
+  let st=$('pageStyle');
+  if(!st){st=document.createElement('style');st.id='pageStyle';document.head.appendChild(st)}
+  st.textContent=f==='a4'?'@page{size:A4 portrait;margin:0}':'@page{size:540px 960px;margin:0}';
+  applyFit();fit();
+}
+$('fmts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFmt(b.dataset.f)});
+
+/* 列印：A4 寬 793px ≈ 210mm，放大海報填滿整頁 */
+addEventListener('beforeprint',()=>{const s=FMT==='a4'?793/540:1;stage.style.setProperty('--scale',s);poster.style.setProperty('--scale',s)});
+addEventListener('afterprint',fit);
+$('btnPrint').onclick=()=>{
+  try{window.print()}catch(err){alert('目前環境禁止直接列印，請改按「下載 PDF」，再從 PDF 檔列印。')}
+};
+
+/* 下載 PDF（不依賴瀏覽器列印功能） */
+$('btnPdf').onclick=async()=>{
+  const btn=$('btnPdf');
+  if(!window.jspdf){alert('PDF 元件尚未載入，請檢查網路後重試。');return}
+  btn.disabled=true;btn.textContent='產生中…';
+  try{
+    const F=FM[FMT],cv=await drawPoster();
+    const {jsPDF}=window.jspdf;
+    const pdf=FMT==='a4'
+      ?new jsPDF({unit:'mm',format:'a4',orientation:'portrait'})
+      :new jsPDF({unit:'px',format:[540,960],orientation:'portrait',hotfixes:['px_scaling']});
+    const w=pdf.internal.pageSize.getWidth(),h=pdf.internal.pageSize.getHeight();
+    pdf.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',0,0,w,h);
+    await saveFile(`激戰黃金週_${F.name}_${days===0?'決戰日':'D-'+days}.pdf`,pdf.output('blob'));
+  }catch(err){
+    console.error(err);
+    alert('PDF 產生失敗：'+(err&&err.message?err.message:'未知錯誤')+'\n請改按「下載 PNG 海報」。');
+  }finally{btn.disabled=false;btn.textContent='下載 PDF'}
+};
+setFmt('phone');
+
+/* ===== 自動儲存／還原上次的設定（儲存在此瀏覽器的 localStorage） ===== */
+const STORE_KEY='gwPoster.v1';
+const TEXT_IDS=['inTag','inTitle','inKick','inQuote','inDate','inTeam'];
+let restoring=false;
+const DEFAULTS={days:3,custom:'',fmt:'phone',theme:'gold',txt:Object.fromEntries(TEXT_IDS.map(i=>[i,$(i).value]))};
+function collectState(){
+  return{days,custom:$('inDays').value,fmt:FMT,theme:poster.dataset.theme,
+    txt:Object.fromEntries(TEXT_IDS.map(i=>[i,$(i).value]))};
+}
+function saveState(){
+  if(restoring)return;
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(collectState()))}catch(e){}
+}
+function applyState(d){
+  restoring=true;
+  try{
+    TEXT_IDS.forEach(i=>{
+      if(d.txt&&typeof d.txt[i]==='string'){$(i).value=d.txt[i];$(i).dispatchEvent(new Event('input',{bubbles:true}))}
+    });
+    if(Number.isInteger(d.days)&&d.days>=0&&d.days<=99){days=d.days;$('inDays').value=d.custom||''}
+    if(['gold','red','blue'].includes(d.theme)){
+      poster.dataset.theme=d.theme;
+      [...$('themes').children].forEach(x=>x.classList.toggle('on',x.dataset.t===d.theme));
+    }
+    if(FM[d.fmt])setFmt(d.fmt);
+    renderDays();
+  }finally{restoring=false}
+}
+function loadState(){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(STORE_KEY)||'null')}catch(e){d=null}
+  if(d&&typeof d==='object')applyState(d);
+}
+document.addEventListener('input',saveState);
+document.addEventListener('click',()=>setTimeout(saveState,0));
+$('btnReset').onclick=()=>{
+  try{localStorage.removeItem(STORE_KEY)}catch(e){}
+  applyState(DEFAULTS);
+};
+loadState();
+renderDays();applyFit();
+</script>
+</body>
+</html>
